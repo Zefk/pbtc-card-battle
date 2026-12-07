@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$PBTC: Purple Soltoshi Arena</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Kawaii Rounded), Orbitron (Cyber-Solana), Plus Jakarta Sans (Clean UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for Kawaii-Cyber Synth Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --bg-void: #090514;
+            --neon-purple: #a855f7;
+            --neon-pink: #ec4899;
+            --neon-cyan: #22d3ee;
+            --neon-gold: #fbbf24;
+            --solana-mint: #14f195;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(20, 241, 149, 0.12) 0%, transparent 50%),
+                linear-gradient(180deg, #0c061d 0%, #070310 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-kawaii { font-family: 'Fredoka', sans-serif; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+
+        /* Ambient Floating $PBTC & Sakura Cyber Particles */
+        #ambient-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom Scrollbar for Battle Chronicle */
+        .battle-log::-webkit-scrollbar { width: 5px; }
+        .battle-log::-webkit-scrollbar-track { background: rgba(15, 10, 30, 0.6); border-radius: 6px; }
+        .battle-log::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 6px; }
+        .battle-log::-webkit-scrollbar-thumb:hover { background: rgba(236, 72, 153, 0.7); }
+
+        /* =========================================================
+           ANIME CHARACTER SVG KEYFRAME ANIMATIONS
+           ========================================================= */
+        @keyframes animeBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes animeSway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        @keyframes earTwitch {
+            0%, 88%, 100% { transform: rotate(0deg); }
+            92% { transform: rotate(-9deg); }
+            96% { transform: rotate(6deg); }
+        }
+        @keyframes eyeBlink {
+            0%, 92%, 98%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.08); }
+        }
+        @keyframes haloSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes haloFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.06); }
+        }
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.25) rotate(25deg); }
+        }
+        @keyframes weaponSwing {
+            0%, 100% { transform: rotate(-4deg) translateY(0px); }
+            50% { transform: rotate(5deg) translateY(-3px); }
+        }
+
+        .svg-bob { animation: animeBob 2.6s ease-in-out infinite; transform-origin: center bottom; }
+        .svg-sway { animation: animeSway 3.1s ease-in-out infinite; transform-origin: center top; }
+        .svg-ear { animation: earTwitch 4s ease-in-out infinite; transform-origin: bottom center; }
+        .svg-blink { animation: eyeBlink 3.8s infinite; transform-origin: center 52%; }
+        .svg-halo-spin { animation: haloSpin 10s linear infinite; transform-origin: center; }
+        .svg-halo-float { animation: haloFloat 2.4s ease-in-out infinite; }
+        .svg-sparkle-1 { animation: sparkleTwinkle 1.8s ease-in-out infinite; transform-origin: center; }
+        .svg-sparkle-2 { animation: sparkleTwinkle 2.3s ease-in-out 0.7s infinite; transform-origin: center; }
+        .svg-weapon { animation: weaponSwing 2.5s ease-in-out infinite; transform-origin: 75% 75%; }
+
+        /* =========================================================
+           HOLOGRAPHIC FOIL ANIME CARD STYLING
+           ========================================================= */
+        .waifu-card {
+            position: relative;
+            border-radius: 1.15rem;
+            background: linear-gradient(155deg, rgba(32, 18, 58, 0.96) 0%, rgba(16, 9, 32, 0.98) 100%);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, filter 0.2s ease;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        /* Holographic Rainbow Foil Shimmer Overlay */
+        .waifu-card::after {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: linear-gradient(
+                115deg,
+                transparent 35%,
+                rgba(236, 72, 153, 0.16) 44%,
+                rgba(168, 85, 247, 0.24) 50%,
+                rgba(20, 241, 149, 0.18) 56%,
+                transparent 65%
+            );
+            transform: translateX(-60%) rotate(12deg);
+            transition: transform 0.6s ease;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .waifu-card.playable {
+            cursor: pointer;
+        }
+
+        .waifu-card.playable:hover {
+            transform: translateY(-16px) scale(1.05);
+            z-index: 30;
+        }
+
+        .waifu-card.playable:hover::after {
+            transform: translateX(60%) rotate(12deg);
+        }
+
+        .waifu-card.playable:active {
+            transform: translateY(-6px) scale(0.98);
+        }
+
+        .waifu-card.disabled {
+            opacity: 0.45;
+            filter: grayscale(0.65);
+            cursor: not-allowed;
+        }
+
+        /* Rarity / Archetype Borders */
+        .border-burn {
+            border: 2px solid #f43f5e;
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.3), inset 0 0 12px rgba(244, 63, 94, 0.18);
+        }
+        .border-burn.playable:hover {
+            box-shadow: 0 16px 34px rgba(244, 63, 94, 0.6), 0 0 18px rgba(251, 191, 36, 0.4);
+        }
+
+        .border-attack {
+            border: 2px solid #d946ef;
+            box-shadow: 0 6px 20px rgba(217, 70, 239, 0.3), inset 0 0 12px rgba(217, 70, 239, 0.18);
+        }
+        .border-attack.playable:hover {
+            box-shadow: 0 16px 34px rgba(217, 70, 239, 0.65);
+        }
+
+        .border-defend {
+            border: 2px solid #22d3ee;
+            box-shadow: 0 6px 20px rgba(34, 211, 238, 0.28), inset 0 0 12px rgba(34, 211, 238, 0.18);
+        }
+        .border-defend.playable:hover {
+            box-shadow: 0 16px 34px rgba(34, 211, 238, 0.6);
+        }
+
+        .border-heal {
+            border: 2px solid #14f195;
+            box-shadow: 0 6px 20px rgba(20, 241, 149, 0.28), inset 0 0 12px rgba(20, 241, 149, 0.18);
+        }
+        .border-heal.playable:hover {
+            box-shadow: 0 16px 34px rgba(20, 241, 149, 0.6);
+        }
+
+        .border-ultimate {
+            border: 2px solid #fbbf24;
+            box-shadow: 0 6px 24px rgba(251, 191, 36, 0.35), inset 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+        .border-ultimate.playable:hover {
+            box-shadow: 0 16px 38px rgba(251, 191, 36, 0.75), 0 0 22px rgba(168, 85, 247, 0.65);
+        }
+
+        /* Deal & Clash Animations */
+        @keyframes dealCardIn {
+            0% { opacity: 0; transform: translateY(35px) scale(0.84) rotate(-2deg); }
+            100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+        }
+        .animate-deal {
+            animation: dealCardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes clashUnleash {
+            0% { opacity: 0; transform: scale(0.45) rotate(-10deg); }
+            25% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+            75% { opacity: 1; transform: scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: scale(0.88) translateY(-22px); }
+        }
+        .animate-clash {
+            animation: clashUnleash 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-1.5deg); }
+            40% { transform: translateX(10px) rotate(1.5deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: hitShake 0.42s ease-in-out;
+        }
+
+        @keyframes floatCombatNum {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            25% { transform: translateY(-12px) scale(1.22); }
+            100% { opacity: 0; transform: translateY(-55px) scale(1); }
+        }
+        .floating-stat {
+            position: absolute;
+            pointer-events: none;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 1.45rem;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95);
+            z-index: 60;
+            animation: floatCombatNum 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .bar-smooth {
+            transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-2.5 sm:p-4 max-w-6xl mx-auto relative">
+
+    <!-- Ambient Floating $PBTC Coins & Sakura-Cyber Sparkles -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- TOP HEADER: $PBTC Branding, Supply Ticker & Controls -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-purple-500/25">
+        <div class="flex items-center gap-2.5">
+            <!-- Animated Purple Bitcoin Emblem -->
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-amber-500 p-0.5 shadow-lg shadow-purple-600/40">
+                <div class="w-full h-full rounded-[14px] bg-[#120826] flex items-center justify-center relative overflow-hidden">
+                    <span class="font-cyber font-black text-lg sm:text-xl text-transparent bg-clip-text bg-gradient-to-tr from-purple-300 via-fuchsia-300 to-amber-300">₿</span>
+                    <span class="absolute bottom-0.5 text-[7px] font-cyber font-bold tracking-widest text-emerald-400">SOL</span>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-cyber text-base sm:text-xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-fuchsia-300 to-amber-300">
+                        $PBTC ARENA
+                    </h1>
+                    <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-cyber font-bold bg-purple-950/90 border border-purple-500/40 text-purple-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        CAP: 19.31M
+                    </span>
+                </div>
+                <p class="text-[11px] text-purple-300/75 font-medium">Purple Soltoshi Anime Waifu Duel • Solana</p>
+            </div>
+        </div>
+
+        <!-- Turn Pill & Audio/Reset Buttons -->
+        <div class="flex items-center gap-2">
+            <div id="turn-badge" class="px-3 py-1 rounded-full text-xs font-cyber font-bold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shadow-sm">
+                YOUR TURN
+            </div>
+            <button id="sound-btn" class="p-2 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 text-purple-200 border border-purple-500/30 transition cursor-pointer" title="Toggle Kawaii Synth Audio">
+                <span id="sound-icon" class="text-sm">🔊</span>
+            </button>
+            <button id="reset-btn" class="px-3 py-1.5 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 text-purple-200 text-xs font-bold border border-purple-500/30 transition cursor-pointer">
+                ↻ Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN ARENA STAGE -->
+    <main class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 my-2.5 flex-grow items-stretch">
+
+        <!-- Left/Center Battle Column (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col justify-between gap-2.5">
+
+            <!-- ENEMY BOSS PANEL: FUD Whale Empress (Animated Anime Villainess Avatar) -->
+            <section id="ai-panel" class="relative rounded-2xl bg-[#140a28]/85 border border-pink-500/35 p-3 sm:p-3.5 shadow-xl backdrop-blur-md">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <!-- Animated Smug Anime Villainess Avatar -->
+                        <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-rose-950 via-purple-950 to-slate-950 border-2 border-pink-500/70 overflow-hidden shadow-lg shadow-pink-950/60 shrink-0">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <!-- Dark Aura -->
+                                <circle cx="50" cy="50" r="44" fill="url(#bossAura)" opacity="0.5"/>
+                                <defs>
+                                    <radialGradient id="bossAura">
+                                        <stop offset="0%" stop-color="#ec4899"/>
+                                        <stop offset="100%" stop-color="transparent"/>
+                                    </radialGradient>
+                                </defs>
+                                <g class="svg-bob">
+                                    <!-- Long Crimson-Violet Hair Back -->
+                                    <path d="M22 36 Q14 70 20 92 L80 92 Q86 70 78 36 Z" fill="#3b0764"/>
+                                    <!-- Horns / Whale Crown -->
+                                    <path d="M28 26 L18 10 L36 20 Z" fill="#f43f5e"/>
+                                    <path d="M72 26 L82 10 L64 20 Z" fill="#f43f5e"/>
+                                    <!-- Face -->
+                                    <ellipse cx="50" cy="50" rx="22" ry="21" fill="#ffe4e6"/>
+                                    <!-- Smug Anime Eyes -->
+                                    <g class="svg-blink">
+                                        <ellipse cx="41" cy="51" rx="4.5" ry="5.5" fill="#be123c"/>
+                                        <circle cx="42.5" cy="49" r="1.8" fill="#ffffff"/>
+                                        <ellipse cx="59" cy="51" rx="4.5" ry="5.5" fill="#be123c"/>
+                                        <circle cx="60.5" cy="49" r="1.8" fill="#ffffff"/>
+                                        <!-- Smug Eyebrows -->
+                                        <path d="M35 43 L46 46" stroke="#4c0519" stroke-width="2" stroke-linecap="round"/>
+                                        <path d="M65 43 L54 46" stroke="#4c0519" stroke-width="2" stroke-linecap="round"/>
+                                    </g>
+                                    <!-- Blush & Smirk -->
+                                    <ellipse cx="35" cy="57" rx="3.5" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                                    <ellipse cx="65" cy="57" rx="3.5" ry="1.8" fill="#fb7185" opacity="0.7"/>
+                                    <path d="M45 62 Q51 66 56 60" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                    <!-- Hair Bangs -->
+                                    <path d="M27 42 Q35 22 50 24 Q65 22 73 42 Q64 33 56 41 Q50 31 44 41 Q36 33 27 42 Z" fill="#701a75"/>
+                                </g>
+                            </svg>
+                            <span class="absolute bottom-0 right-0 px-1.5 py-0.2 text-[9px] font-cyber font-bold bg-pink-600 text-white rounded-tl-md">BOSS</span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h2 class="font-kawaii font-bold text-base sm:text-lg text-pink-200">FUD Whale Empress</h2>
+                                <span class="text-xs">🐋</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-purple-300/80">
+                                <span>🃏 Hand: <strong id="ai-hand-count" class="text-white">4</strong></span>
+                                <span>•</span>
+                                <span>⚡ SOL Gas: <strong id="ai-mana-text" class="text-amber-300">3/3</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Shield & HP -->
+                    <div class="flex items-center gap-2.5">
+                        <div id="ai-shield-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-950/90 border border-cyan-400/50 text-cyan-300 font-kawaii font-bold text-sm shadow">
+                            <span>🛡️</span><span id="ai-shield-val">0</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-cyber uppercase tracking-wider text-pink-300/70 block">HP</span>
+                            <span class="font-kawaii text-xl sm:text-2xl font-bold text-pink-400">
+                                <span id="ai-hp-val">35</span><span class="text-xs text-purple-400/60">/35</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI HP Bar -->
+                <div class="mt-2.5 w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-pink-500/25 p-0.5">
+                    <div id="ai-hp-bar" class="bar-smooth h-full bg-gradient-to-r from-rose-600 via-pink-500 to-amber-400 rounded-full" style="width: 100%;"></div>
+                </div>
+            </section>
+
+            <!-- CENTER CLASH SHOWCASE STAGE -->
+            <section class="relative h-44 sm:h-48 rounded-2xl bg-[#0e071d]/75 border border-purple-500/25 flex items-center justify-center overflow-hidden p-3">
+                <!-- Decorative Cyberpunk Magic Circle Background -->
+                <div class="absolute w-40 h-40 rounded-full border border-dashed border-purple-500/20 animate-spin" style="animation-duration: 24s;"></div>
+                <div class="absolute w-28 h-28 rounded-full border border-fuchsia-500/20 animate-spin" style="animation-duration: 16s; animation-direction: reverse;"></div>
+
+                <div id="clash-stage" class="relative z-10 flex items-center justify-center w-full h-full">
+                    <div class="text-center px-4">
+                        <p class="font-kawaii text-sm sm:text-base text-purple-200/80">
+                            ✨ Tap a <span class="text-amber-300 font-bold">$PBTC Waifu Card</span> below to summon her into battle! ✨
+                        </p>
+                        <p class="text-[11px] text-purple-400/70 mt-1">Deflationary Burn • Diamond Hands Shield • Solana Speed</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PLAYER PANEL: Diamond Hands Commander -->
+            <section id="player-panel" class="relative rounded-2xl bg-[#140a28]/85 border border-purple-500/40 p-3 sm:p-3.5 shadow-xl backdrop-blur-md">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-3">
+                        <!-- Mini Purple Soltoshi Emblem Avatar -->
+                        <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-purple-700 via-indigo-900 to-slate-950 border-2 border-emerald-400/70 flex items-center justify-center shadow-lg shadow-purple-900/50 shrink-0">
+                            <span class="text-2xl sm:text-3xl svg-bob">💎</span>
+                            <span class="absolute -bottom-1 -right-1 px-1.5 py-0.2 text-[9px] font-cyber font-bold bg-emerald-500 text-slate-950 rounded-md">HODL</span>
+                        </div>
+                        <div>
+                            <h2 class="font-kawaii font-bold text-base sm:text-lg text-purple-100">Diamond Hands</h2>
+                            <!-- Solana Gas / Mana Crystals -->
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="text-[11px] font-cyber text-purple-300/80">SOL GAS:</span>
+                                <div id="player-mana-gems" class="flex items-center gap-1"></div>
+                                <span id="player-mana-text" class="text-xs font-cyber font-bold text-emerald-300 ml-1">3/3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Player Shield, HP, and End Turn Button -->
+                    <div class="flex items-center gap-2.5 sm:gap-3.5 ml-auto">
+                        <div id="player-shield-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-950/90 border border-cyan-400/50 text-cyan-300 font-kawaii font-bold text-sm shadow">
+                            <span>🛡️</span><span id="player-shield-val">0</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-cyber uppercase tracking-wider text-emerald-300/70 block">HP</span>
+                            <span class="font-kawaii text-xl sm:text-2xl font-bold text-emerald-400">
+                                <span id="player-hp-val">35</span><span class="text-xs text-purple-400/60">/35</span>
+                            </span>
+                        </div>
+                        <button id="end-turn-btn" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-500 hover:from-purple-400 hover:to-amber-400 active:scale-95 text-slate-950 font-cyber font-black text-xs tracking-wider shadow-lg shadow-fuchsia-500/30 transition cursor-pointer">
+                            END TURN ⏭
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player HP Bar -->
+                <div class="mt-2.5 w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-purple-500/25 p-0.5">
+                    <div id="player-hp-bar" class="bar-smooth h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-purple-400 rounded-full" style="width: 100%;"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Side: Battle Chronicle Log (4 cols) -->
+        <aside class="lg:col-span-4 h-36 lg:h-full max-h-[410px] rounded-2xl bg-[#120824]/80 border border-purple-500/30 p-3.5 flex flex-col shadow-xl backdrop-blur-md">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-500/20">
+                <h3 class="font-cyber text-xs font-bold tracking-wider text-purple-200 flex items-center gap-1.5">
+                    <span>📜</span> ON-CHAIN BATTLE LOG
+                </h3>
+                <span id="turn-counter" class="text-[11px] font-cyber font-bold px-2 py-0.5 rounded-md bg-purple-950 text-amber-300 border border-purple-500/30">
+                    TURN 1
+                </span>
+            </div>
+            <div id="battle-log" class="battle-log flex-grow overflow-y-auto space-y-1.5 pr-1 text-xs">
+                <!-- Log entries populated by JS -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- BOTTOM HAND: Cute Animated Anime Waifu Cards -->
+    <footer class="relative z-10 pt-1">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-xs font-cyber font-bold uppercase tracking-wider text-purple-300">
+                🌸 Waifu Squad Hand (<span id="hand-count">4</span>/4)
+            </span>
+            <span class="text-[11px] text-purple-300/70">50% Shield carries over • Burn drains HP!</span>
+        </div>
+        <div id="player-hand" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 min-h-[205px]">
+            <!-- Animated Waifu Cards rendered here -->
+        </div>
+    </footer>
+
+    <!-- VICTORY / DEFEAT MODAL -->
+    <div id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#070312]/85 backdrop-blur-md p-4">
+        <div class="max-w-md w-full rounded-3xl bg-gradient-to-b from-[#1d0f3a] to-[#0f0720] border-2 border-purple-400/50 p-6 sm:p-7 text-center shadow-2xl">
+            <div id="modal-badge" class="w-20 h-20 mx-auto mb-3 rounded-2xl flex items-center justify-center text-4xl shadow-lg svg-bob">
+                👑
+            </div>
+            <h2 id="modal-title" class="font-cyber text-2xl sm:text-3xl font-black tracking-wider mb-1.5">
+                TO THE MOON!
+            </h2>
+            <p id="modal-subtitle" class="text-purple-200/85 text-sm mb-5">
+                Purple Soltoshi & your waifu squad burned the FUD Whale!
+            </p>
+            <div class="grid grid-cols-3 gap-2 mb-5 p-3 rounded-2xl bg-slate-950/70 border border-purple-500/25 text-xs">
+                <div>
+                    <span class="text-purple-400 block text-[10px] font-cyber">TURNS</span>
+                    <strong id="stat-turns" class="font-kawaii text-lg text-white">1</strong>
+                </div>
+                <div>
+                    <span class="text-purple-400 block text-[10px] font-cyber">SUMMONS</span>
+                    <strong id="stat-cards" class="font-kawaii text-lg text-fuchsia-300">0</strong>
+                </div>
+                <div>
+                    <span class="text-purple-400 block text-[10px] font-cyber">$PBTC BURNED</span>
+                    <strong id="stat-burned" class="font-kawaii text-lg text-amber-300">0</strong>
+                </div>
+            </div>
+            <button id="play-again-btn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-500 hover:from-purple-400 hover:to-amber-400 text-slate-950 font-cyber font-black text-sm tracking-wider shadow-lg shadow-purple-500/40 transition transform active:scale-95 cursor-pointer">
+                ✨ SUMMON AGAIN ($PBTC) ✨
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * $PBTC: PURPLE SOLTOSHI ARENA — Game Engine & Custom Animated Anime SVGs
+         * =========================================================================
+         */
+
+        // --- 1. BESPOKE ANIMATED ANIME WAIFU SVG GENERATOR ---
+        function getWaifuArtSVG(id) {
+            switch (id) {
+                case 'soltoshi':
+                    // 1. Purple Soltoshi-chan (Cyber Miko with ₿ hairpins & holographic visor)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <defs>
+                            <radialGradient id="gSol" cx="50%" cy="45%" r="50%">
+                                <stop offset="0%" stop-color="#c084fc" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="transparent"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="60" cy="55" r="48" fill="url(#gSol)"/>
+                        <!-- Floating Purple Bitcoin Halo -->
+                        <g class="svg-halo-float">
+                            <circle cx="60" cy="16" r="10" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="3 2"/>
+                            <text x="60" y="20" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="900" font-family="Orbitron">₿</text>
+                        </g>
+                        <g class="svg-bob">
+                            <!-- Flowing Purple Hair Back -->
+                            <path d="M30 42 Q20 82 28 104 L92 104 Q100 82 90 42 Z" fill="#581c87" class="svg-sway"/>
+                            <!-- Miko Shrine Outfit -->
+                            <path d="M36 82 L84 82 L92 108 L28 108 Z" fill="#f8fafc"/>
+                            <path d="M44 82 L60 98 L76 82" fill="none" stroke="#a855f7" stroke-width="4"/>
+                            <rect x="53" y="92" width="14" height="8" rx="2" fill="#ec4899"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="54" rx="22" ry="21" fill="#ffe8e8"/>
+                            <!-- Kawaii Eyes -->
+                            <g class="svg-blink">
+                                <ellipse cx="50" cy="55" rx="4.5" ry="5.5" fill="#7e22ce"/>
+                                <circle cx="51.5" cy="53" r="1.8" fill="#fff"/>
+                                <circle cx="48.5" cy="57" r="1" fill="#f472b6"/>
+                                <ellipse cx="70" cy="55" rx="4.5" ry="5.5" fill="#7e22ce"/>
+                                <circle cx="71.5" cy="53" r="1.8" fill="#fff"/>
+                                <circle cx="68.5" cy="57" r="1" fill="#f472b6"/>
+                            </g>
+                            <!-- Holographic Cyber Visor -->
+                            <rect x="41" y="48" width="38" height="11" rx="5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-width="1.2"/>
+                            <!-- Blush & Smile -->
+                            <ellipse cx="43" cy="61" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.75"/>
+                            <ellipse cx="77" cy="61" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.75"/>
+                            <path d="M56 64 Q60 68 64 64" stroke="#be185d" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <!-- Hair Bangs & Gold ₿ Hairpin -->
+                            <path d="M36 48 Q42 26 60 28 Q78 26 84 48 Q73 37 66 46 Q60 35 54 46 Q47 37 36 48 Z" fill="#9333ea"/>
+                            <circle cx="77" cy="39" r="5" fill="#fbbf24"/>
+                            <text x="77" y="42" text-anchor="middle" fill="#451a03" font-size="7.5" font-weight="900">₿</text>
+                        </g>
+                        <!-- Sparkles -->
+                        <path d="M22 30 L24 35 L29 37 L24 39 L22 44 L20 39 L15 37 L20 35 Z" fill="#fbbf24" class="svg-sparkle-1"/>
+                        <path d="M96 64 L98 68 L102 70 L98 72 L96 76 L94 72 L90 70 L94 68 Z" fill="#22d3ee" class="svg-sparkle-2"/>
+                    </svg>`;
+
+                case 'momo':
+                    // 2. HODL Valkyrie Momo (Twin-tailed lavender knight with giant crystal $PBTC hammer)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="46" fill="#d946ef" opacity="0.18"/>
+                        <g class="svg-bob">
+                            <!-- Bouncy Twin Tails -->
+                            <path d="M35 42 Q12 48 16 86 Q26 78 34 62 Z" fill="#a855f7" class="svg-sway"/>
+                            <path d="M85 42 Q108 48 104 86 Q94 78 86 62 Z" fill="#a855f7" class="svg-sway"/>
+                            <!-- Armor Dress -->
+                            <path d="M38 80 L82 80 L88 108 L32 108 Z" fill="#4c1d95"/>
+                            <path d="M46 80 L60 95 L74 80 Z" fill="#f59e0b"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="53" rx="21" ry="20" fill="#ffe8e8"/>
+                            <!-- Determined Cute Eyes -->
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="54" rx="4.2" ry="5" fill="#c026d3"/>
+                                <circle cx="52.5" cy="52" r="1.7" fill="#fff"/>
+                                <ellipse cx="69" cy="54" rx="4.2" ry="5" fill="#c026d3"/>
+                                <circle cx="70.5" cy="52" r="1.7" fill="#fff"/>
+                            </g>
+                            <ellipse cx="44" cy="60" rx="3.2" ry="1.6" fill="#fb7185" opacity="0.7"/>
+                            <ellipse cx="76" cy="60" rx="3.2" ry="1.6" fill="#fb7185" opacity="0.7"/>
+                            <!-- Happy D-mouth -->
+                            <path d="M55 62 Q60 68 65 62 Z" fill="#f43f5e"/>
+                            <!-- Lavender Bangs + Hair Ribbons -->
+                            <path d="M38 46 Q45 26 60 28 Q75 26 82 46 Q71 37 60 44 Q49 37 38 46 Z" fill="#c084fc"/>
+                            <circle cx="36" cy="40" r="4.5" fill="#fbbf24"/>
+                            <circle cx="84" cy="40" r="4.5" fill="#fbbf24"/>
+                        </g>
+                        <!-- Giant Crystal $PBTC Hammer -->
+                        <g class="svg-weapon">
+                            <rect x="88" y="34" width="5" height="65" rx="2.5" fill="#fbbf24"/>
+                            <rect x="74" y="22" width="32" height="20" rx="6" fill="#9333ea" stroke="#fbbf24" stroke-width="2"/>
+                            <text x="90" y="36" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="900">₿</text>
+                        </g>
+                    </svg>`;
+
+                case 'sora':
+                    // 3. Solana Speedster Sora (Cat-ear cyber courier with neon violet headphones & lightning)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="46" fill="#14f195" opacity="0.14"/>
+                        <g class="svg-bob">
+                            <!-- Twitching Cat Ears -->
+                            <path d="M36 40 L30 16 L50 32 Z" fill="#6b21a8" stroke="#14f195" stroke-width="1.5" class="svg-ear"/>
+                            <path d="M84 40 L90 16 L70 32 Z" fill="#6b21a8" stroke="#14f195" stroke-width="1.5" class="svg-ear"/>
+                            <!-- Cyber Hoodie -->
+                            <path d="M36 80 L84 80 L90 108 L30 108 Z" fill="#1e1b4b"/>
+                            <path d="M48 80 L60 96 L72 80" stroke="#14f195" stroke-width="3" fill="none"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="54" rx="21" ry="20" fill="#ffe8e8"/>
+                            <!-- Emerald-Cyan Eyes -->
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="55" rx="4.5" ry="5.2" fill="#0d9488"/>
+                                <circle cx="52.5" cy="53" r="1.8" fill="#fff"/>
+                                <ellipse cx="69" cy="55" rx="4.5" ry="5.2" fill="#0d9488"/>
+                                <circle cx="70.5" cy="53" r="1.8" fill="#fff"/>
+                            </g>
+                            <!-- Cat Mouth :3 -->
+                            <path d="M54 63 Q57 66 60 63 Q63 66 66 63" stroke="#be185d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                            <!-- Short Bob Hair -->
+                            <path d="M36 52 Q38 26 60 26 Q82 26 84 52 Q74 38 60 44 Q46 38 36 52 Z" fill="#7e22ce"/>
+                            <!-- Neon Headphones -->
+                            <rect x="31" y="45" width="7" height="16" rx="3.5" fill="#14f195"/>
+                            <rect x="82" y="45" width="7" height="16" rx="3.5" fill="#14f195"/>
+                        </g>
+                        <!-- Solana Lightning Bolt -->
+                        <path d="M22 52 L14 68 L22 68 L17 82 L30 64 L22 64 Z" fill="#14f195" class="svg-sparkle-1"/>
+                    </svg>`;
+
+                case 'luna':
+                    // 4. Aegis Waifu Luna (Pastel shrine maiden with floating hexagonal ₿ barrier)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="46" fill="#22d3ee" opacity="0.16"/>
+                        <g class="svg-bob">
+                            <!-- Soft Pastel Hair -->
+                            <path d="M32 45 Q26 84 32 105 L88 105 Q94 84 88 45 Z" fill="#818cf8"/>
+                            <path d="M38 80 L82 80 L88 108 L32 108 Z" fill="#0e7490"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="53" rx="20" ry="19" fill="#fff1f2"/>
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="54" rx="4" ry="5" fill="#0284c7"/>
+                                <circle cx="52.2" cy="52" r="1.6" fill="#fff"/>
+                                <ellipse cx="69" cy="54" rx="4" ry="5" fill="#0284c7"/>
+                                <circle cx="70.2" cy="52" r="1.6" fill="#fff"/>
+                            </g>
+                            <path d="M56 63 Q60 66 64 63" stroke="#0369a1" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                            <path d="M38 46 Q45 26 60 27 Q75 26 82 46 Q70 36 60 42 Q50 36 38 46 Z" fill="#a5b4fc"/>
+                        </g>
+                        <!-- Floating Hexagonal $PBTC Barrier -->
+                        <g class="svg-halo-float">
+                            <polygon points="88,48 102,56 102,72 88,80 74,72 74,56" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-width="2"/>
+                            <text x="88" y="68" text-anchor="middle" fill="#cffafe" font-size="11" font-weight="900">₿</text>
+                        </g>
+                    </svg>`;
+
+                case 'rina':
+                    // 5. Diamond Bastion Rina (Mecha-maid with bunny ears & twin violet energy shields)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="46" fill="#38bdf8" opacity="0.16"/>
+                        <g class="svg-bob">
+                            <!-- Mecha Bunny Ears -->
+                            <rect x="41" y="10" width="7" height="24" rx="3.5" fill="#312e81" stroke="#38bdf8" stroke-width="1.5" class="svg-ear"/>
+                            <rect x="72" y="10" width="7" height="24" rx="3.5" fill="#312e81" stroke="#38bdf8" stroke-width="1.5" class="svg-ear"/>
+                            <!-- Maid Frills & Dress -->
+                            <path d="M36 80 L84 80 L92 108 L28 108 Z" fill="#1e1b4b"/>
+                            <path d="M38 35 Q60 25 82 35" stroke="#f8fafc" stroke-width="4" stroke-dasharray="4 3" fill="none"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="54" rx="20" ry="19" fill="#ffe8e8"/>
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="55" rx="4" ry="4.8" fill="#4f46e5"/>
+                                <circle cx="52.2" cy="53" r="1.6" fill="#fff"/>
+                                <ellipse cx="69" cy="55" rx="4" ry="4.8" fill="#4f46e5"/>
+                                <circle cx="70.2" cy="53" r="1.6" fill="#fff"/>
+                            </g>
+                            <path d="M56 63 Q60 66 64 63" stroke="#4338ca" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                            <path d="M38 48 Q45 28 60 29 Q75 28 82 48 Q68 38 60 44 Q52 38 38 48 Z" fill="#6366f1"/>
+                        </g>
+                        <!-- Twin Energy Shields -->
+                        <path d="M16 52 L30 52 L28 74 L23 80 L18 74 Z" fill="#22d3ee" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.8" class="svg-halo-float"/>
+                        <path d="M90 52 L104 52 L102 74 L97 80 L92 74 Z" fill="#22d3ee" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.8" class="svg-halo-float"/>
+                    </svg>`;
+
+                case 'yumi':
+                    // 6. Liquidity Fairy Yumi (Chibi angel-wing idol with star wand & purple heart halo)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="46" fill="#14f195" opacity="0.18"/>
+                        <g class="svg-bob">
+                            <!-- Cute Angel Wings -->
+                            <path d="M38 62 Q14 48 18 72 Q28 76 38 72 Z" fill="#ecfeff" opacity="0.9"/>
+                            <path d="M82 62 Q106 48 102 72 Q92 76 82 72 Z" fill="#ecfeff" opacity="0.9"/>
+                            <!-- Idol Dress -->
+                            <path d="M40 80 L80 80 L88 108 L32 108 Z" fill="#059669"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="54" rx="20" ry="19" fill="#fff1f2"/>
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="54" rx="4.3" ry="5" fill="#10b981"/>
+                                <circle cx="52.3" cy="52" r="1.7" fill="#fff"/>
+                                <ellipse cx="69" cy="54" rx="4.3" ry="5" fill="#10b981"/>
+                                <circle cx="70.3" cy="52" r="1.7" fill="#fff"/>
+                            </g>
+                            <ellipse cx="44" cy="60" rx="3.2" ry="1.6" fill="#f472b6" opacity="0.7"/>
+                            <ellipse cx="76" cy="60" rx="3.2" ry="1.6" fill="#f472b6" opacity="0.7"/>
+                            <path d="M55 62 Q60 67 65 62" stroke="#be185d" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <!-- Mint-Lavender Hair -->
+                            <path d="M38 48 Q45 27 60 28 Q75 27 82 48 Q70 37 60 44 Q50 37 38 48 Z" fill="#a78bfa"/>
+                        </g>
+                        <!-- Star Wand -->
+                        <g class="svg-weapon">
+                            <line x1="90" y1="44" x2="90" y2="95" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+                            <polygon points="90,28 93,36 101,36 95,41 97,49 90,44 83,49 85,41 79,36 87,36" fill="#fbbf24"/>
+                        </g>
+                        <text x="60" y="21" text-anchor="middle" fill="#f472b6" font-size="13" class="svg-halo-float">💜</text>
+                    </svg>`;
+
+                case 'nyx':
+                default:
+                    // 7. Halving Empress Nyx (Royal gothic-lolita queen with purple crown & orbital ₿ runes)
+                    return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full">
+                        <circle cx="60" cy="56" r="48" fill="#fbbf24" opacity="0.16"/>
+                        <!-- Spinning Orbital Rune Ring -->
+                        <circle cx="60" cy="54" r="42" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="5 4" class="svg-halo-spin"/>
+                        <g class="svg-bob">
+                            <!-- Royal Flowing Hair -->
+                            <path d="M26 42 Q14 82 22 106 L98 106 Q106 82 94 42 Z" fill="#2e1065"/>
+                            <!-- Gothic Royal Gown -->
+                            <path d="M36 80 L84 80 L94 108 L26 108 Z" fill="#581c87"/>
+                            <path d="M48 80 L60 98 L72 80 Z" fill="#fbbf24"/>
+                            <!-- Floating Gold $PBTC Crown -->
+                            <path d="M44 24 L48 13 L55 20 L60 11 L65 20 L72 13 L76 24 Z" fill="#fbbf24" class="svg-halo-float"/>
+                            <!-- Face -->
+                            <ellipse cx="60" cy="54" rx="21" ry="20" fill="#ffe8e8"/>
+                            <!-- Golden-Violet Royal Eyes -->
+                            <g class="svg-blink">
+                                <ellipse cx="51" cy="55" rx="4.5" ry="5.3" fill="#9333ea"/>
+                                <circle cx="52.3" cy="53" r="1.8" fill="#fef08a"/>
+                                <ellipse cx="69" cy="55" rx="4.5" ry="5.3" fill="#9333ea"/>
+                                <circle cx="70.3" cy="53" r="1.8" fill="#fef08a"/>
+                            </g>
+                            <path d="M55 63 Q60 67 65 63" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M36 47 Q44 26 60 27 Q76 26 84 47 Q72 36 60 44 Q48 36 36 47 Z" fill="#7e22ce"/>
+                        </g>
+                        <text x="20" y="34" fill="#fbbf24" font-size="11" font-weight="900" class="svg-sparkle-1">₿</text>
+                        <text x="95" y="34" fill="#fbbf24" font-size="11" font-weight="900" class="svg-sparkle-2">₿</text>
+                    </svg>`;
+            }
+        }
+
+        // --- 2. $PBTC ANIME WAIFU CARD ROSTER ---
+        const WAIFU_DECK = [
+            {
+                id: 'soltoshi',
+                name: 'Purple Soltoshi-chan',
+                type: 'burn',
+                badge: '🔥 BURN',
+                cost: 2,
+                dmg: 8,
+                heal: 3,
+                borderClass: 'border-burn',
+                badgeBg: 'bg-rose-500/25 text-rose-300 border-rose-400/40',
+                desc: 'Deal <strong class="text-rose-300">8</strong> Burn DMG & siphon <strong class="text-emerald-300">3</strong> HP!'
+            },
+            {
+                id: 'momo',
+                name: 'HODL Valkyrie Momo',
+                type: 'attack',
+                badge: '⚔️ ATK',
+                cost: 2,
+                dmg: 9,
+                borderClass: 'border-attack',
+                badgeBg: 'bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-400/40',
+                desc: 'Diamond Hands Smash! Deal <strong class="text-fuchsia-300">9</strong> DMG.'
+            },
+            {
+                id: 'sora',
+                name: 'Solana Speedster Sora',
+                type: 'attack',
+                badge: '⚡ TPS',
+                cost: 1,
+                dmg: 5,
+                borderClass: 'border-attack',
+                badgeBg: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/40',
+                desc: 'Sub-second TPS Strike! Deal <strong class="text-fuchsia-300">5</strong> DMG.'
+            },
+            {
+                id: 'luna',
+                name: 'Aegis Waifu Luna',
+                type: 'defend',
+                badge: '🛡️ DEF',
+                cost: 1,
+                shield: 6,
+                borderClass: 'border-defend',
+                badgeBg: 'bg-cyan-500/25 text-cyan-300 border-cyan-400/40',
+                desc: 'Cold Storage Ward! Gain <strong class="text-cyan-300">6</strong> Shield.'
+            },
+            {
+                id: 'rina',
+                name: 'Diamond Bastion Rina',
+                type: 'defend',
+                badge: '💎 WALL',
+                cost: 2,
+                shield: 10,
+                borderClass: 'border-defend',
+                badgeBg: 'bg-cyan-500/25 text-cyan-300 border-cyan-400/40',
+                desc: '19.31M Cap Fortress! Gain <strong class="text-cyan-300">10</strong> Shield.'
+            },
+            {
+                id: 'yumi',
+                name: 'Liquidity Fairy Yumi',
+                type: 'heal',
+                badge: '💖 HEAL',
+                cost: 1,
+                heal: 7,
+                borderClass: 'border-heal',
+                badgeBg: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/40',
+                desc: 'Community Stake Heal! Restore <strong class="text-emerald-300">7</strong> HP.'
+            },
+            {
+                id: 'nyx',
+                name: 'Halving Empress Nyx',
+                type: 'ultimate',
+                badge: '👑 ULT',
+                cost: 3,
+                dmg: 14,
+                shield: 4,
+                borderClass: 'border-ultimate',
+                badgeBg: 'bg-amber-500/25 text-amber-300 border-amber-400/40',
+                desc: 'Burn Halving! Deal <strong class="text-amber-300">14</strong> DMG + <strong class="text-cyan-300">4</strong> Shield.'
+            }
+        ];
+
+        // --- 3. KAWAII-CYBER SYNTH AUDIO ENGINE (Tone.js) ---
+        class KawaiiSynth {
+            constructor() {
+                this.enabled = true;
+                this.ready = false;
+                this.synth = null;
+            }
+            async boot() {
+                if (this.ready || !window.Tone) return;
+                try {
+                    await Tone.start();
+                    this.synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.015, decay: 0.14, sustain: 0.08, release: 0.35 }
+                    }).toDestination();
+                    this.synth.volume.value = -9;
+                    this.ready = true;
+                } catch (e) {}
+            }
+            play(kind) {
+                if (!this.enabled) return;
+                this.boot();
+                if (!this.synth) return;
+                const t = Tone.now();
+                try {
+                    if (kind === 'attack') this.synth.triggerAttackRelease(['E5', 'B4'], '16n', t);
+                    else if (kind === 'burn') this.synth.triggerAttackRelease(['F#5', 'A5', 'C#6'], '16n', t);
+                    else if (kind === 'defend') this.synth.triggerAttackRelease(['C5', 'G5'], '16n', t);
+                    else if (kind === 'heal') this.synth.triggerAttackRelease(['E5', 'G#5', 'B5'], '16n', t);
+                    else if (kind === 'ultimate') this.synth.triggerAttackRelease(['A4', 'C#5', 'E5', 'A5'], '8n', t);
+                    else if (kind === 'win') this.synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', t);
+                    else if (kind === 'lose') this.synth.triggerAttackRelease(['D4', 'C4', 'A3'], '4n', t);
+                } catch (e) {}
+            }
+        }
+        const sfx = new KawaiiSynth();
+
+        // --- 4. GAME STATE ---
+        const MAX_HP = 35;
+        const MAX_MANA = 3;
+        const HAND_LIMIT = 4;
+
+        let game = {
+            turn: 1,
+            isPlayerTurn: true,
+            busy: false,
+            over: false,
+            summonsCount: 0,
+            pbtcBurned: 0,
+            player: { hp: MAX_HP, shield: 0, mana: MAX_MANA, hand: [] },
+            ai: { hp: MAX_HP, shield: 0, mana: MAX_MANA, hand: [] }
+        };
+
+        // --- 5. DOM REFERENCES ---
+        const el = {
+            turnBadge: document.getElementById('turn-badge'),
+            turnCounter: document.getElementById('turn-counter'),
+            playerPanel: document.getElementById('player-panel'),
+            playerHpVal: document.getElementById('player-hp-val'),
+            playerHpBar: document.getElementById('player-hp-bar'),
+            playerShieldBadge: document.getElementById('player-shield-badge'),
+            playerShieldVal: document.getElementById('player-shield-val'),
+            playerManaGems: document.getElementById('player-mana-gems'),
+            playerManaText: document.getElementById('player-mana-text'),
+            playerHand: document.getElementById('player-hand'),
+            handCount: document.getElementById('hand-count'),
+
+            aiPanel: document.getElementById('ai-panel'),
+            aiHpVal: document.getElementById('ai-hp-val'),
+            aiHpBar: document.getElementById('ai-hp-bar'),
+            aiShieldBadge: document.getElementById('ai-shield-badge'),
+            aiShieldVal: document.getElementById('ai-shield-val'),
+            aiHandCount: document.getElementById('ai-hand-count'),
+            aiManaText: document.getElementById('ai-mana-text'),
+
+            clashStage: document.getElementById('clash-stage'),
+            battleLog: document.getElementById('battle-log'),
+            endTurnBtn: document.getElementById('end-turn-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            soundBtn: document.getElementById('sound-btn'),
+            soundIcon: document.getElementById('sound-icon'),
+
+            modal: document.getElementById('gameover-modal'),
+            modalBadge: document.getElementById('modal-badge'),
+            modalTitle: document.getElementById('modal-title'),
+            modalSubtitle: document.getElementById('modal-subtitle'),
+            statTurns: document.getElementById('stat-turns'),
+            statCards: document.getElementById('stat-cards'),
+            statBurned: document.getElementById('stat-burned'),
+            playAgainBtn: document.getElementById('play-again-btn')
+        };
+
+        // --- 6. DECK & UI HELPERS ---
+        function drawWaifuCard() {
+            const pool = [
+                WAIFU_DECK[0], // Soltoshi-chan (2)
+                WAIFU_DECK[1], // Momo (2)
+                WAIFU_DECK[2], WAIFU_DECK[2], // Sora (1)
+                WAIFU_DECK[3], WAIFU_DECK[3], // Luna (1)
+                WAIFU_DECK[4], // Rina (2)
+                WAIFU_DECK[5], WAIFU_DECK[5], // Yumi (1)
+                WAIFU_DECK[6]  // Nyx (3)
+            ];
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            return { ...pick, uid: Math.random().toString(36).slice(2, 9) };
+        }
+
+        function refillHand(actor) {
+            while (actor.hand.length < HAND_LIMIT) {
+                actor.hand.push(drawWaifuCard());
+            }
+        }
+
+        function logEvent(html, style = 'neutral') {
+            const div = document.createElement('div');
+            const themes = {
+                player: 'border-l-2 border-purple-400 bg-purple-950/40 text-purple-100',
+                ai: 'border-l-2 border-pink-500 bg-pink-950/35 text-pink-100',
+                system: 'border-l-2 border-amber-400 bg-amber-950/25 text-amber-200 font-semibold',
+                neutral: 'border-l-2 border-slate-600 bg-slate-900/50 text-slate-300'
+            };
+            div.className = `p-2 rounded-r-lg leading-snug ${themes[style] || themes.neutral}`;
+            div.innerHTML = html;
+            el.battleLog.appendChild(div);
+            el.battleLog.scrollTop = el.battleLog.scrollHeight;
+        }
+
+        function floatPopup(targetEl, label, colorClass) {
+            const rect = targetEl.getBoundingClientRect();
+            const span = document.createElement('div');
+            span.className = `floating-stat ${colorClass}`;
+            span.textContent = label;
+            span.style.left = `${rect.left + rect.width * 0.45}px`;
+            span.style.top = `${rect.top + rect.height * 0.25}px`;
+            document.body.appendChild(span);
+            setTimeout(() => span.remove(), 1150);
+        }
+
+        function shakeElement(targetEl) {
+            targetEl.classList.remove('animate-shake');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('animate-shake');
+        }
+
+        function showcaseSummon(card, isPlayer) {
+            const tag = isPlayer
+                ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-cyber font-bold">YOU SUMMONED</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-pink-600 text-white text-[10px] font-cyber font-bold">WHALE BOSS CASTS</span>`;
+
+            el.clashStage.innerHTML = `
+                <div class="animate-clash flex items-center gap-3.5 p-3 rounded-2xl bg-[#190c33]/95 ${card.borderClass} max-w-sm w-full shadow-2xl">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-950/70 border border-white/10 shrink-0 overflow-hidden">
+                        ${getWaifuArtSVG(card.id)}
+                    </div>
+                    <div class="text-left">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            ${tag}
+                            <span class="text-xs font-cyber font-bold text-emerald-300">⚡${card.cost}</span>
+                        </div>
+                        <h4 class="font-kawaii font-bold text-base text-white">${card.name}</h4>
+                        <p class="text-xs text-purple-200/85 leading-snug mt-0.5">${card.desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 7. COMBAT RESOLUTION ---
+        function resolveCard(card, srcKey, dstKey) {
+            const src = game[srcKey];
+            const dst = game[dstKey];
+            const srcPanel = srcKey === 'player' ? el.playerPanel : el.aiPanel;
+            const dstPanel = dstKey === 'player' ? el.playerPanel : el.aiPanel;
+            const who = srcKey === 'player' ? 'You' : 'FUD Whale Empress';
+            const whom = dstKey === 'player' ? 'you' : 'FUD Whale Empress';
+
+            sfx.play(card.type);
+
+            if (srcKey === 'player') {
+                game.pbtcBurned += card.cost * 420;
+            }
+
+            // Damage logic
+            if (card.dmg) {
+                let dmg = card.dmg;
+                let blocked = 0;
+                if (dst.shield > 0) {
+                    blocked = Math.min(dst.shield, dmg);
+                    dst.shield -= blocked;
+                    dmg -= blocked;
+                }
+                dst.hp = Math.max(0, dst.hp - dmg);
+                shakeElement(dstPanel);
+
+                if (blocked > 0 && dmg > 0) {
+                    floatPopup(dstPanel, `-${dmg} HP (${blocked}🛡️)`, 'text-rose-400');
+                    logEvent(`<strong>${who}</strong> summoned <strong>${card.name}</strong>: ${blocked} blocked, dealing <strong>${dmg}</strong> DMG to ${whom}!`, srcKey);
+                } else if (blocked > 0 && dmg === 0) {
+                    floatPopup(dstPanel, `SHIELDED! 🛡️`, 'text-cyan-300');
+                    logEvent(`<strong>${who}</strong> summoned <strong>${card.name}</strong>, fully blocked by ${whom}'s shield!`, srcKey);
+                } else {
+                    floatPopup(dstPanel, `-${dmg} HP 💥`, 'text-fuchsia-300');
+                    logEvent(`<strong>${who}</strong> summoned <strong>${card.name}</strong> for <strong>${dmg}</strong> DMG!`, srcKey);
+                }
+            }
+
+            // Shield logic
+            if (card.shield) {
+                src.shield += card.shield;
+                setTimeout(() => floatPopup(srcPanel, `+${card.shield} 🛡️`, 'text-cyan-300'), card.dmg ? 180 : 0);
+                if (!card.dmg) {
+                    logEvent(`<strong>${who}</strong> summoned <strong>${card.name}</strong> and gained <strong>${card.shield}</strong> Shield!`, srcKey);
+                }
+            }
+
+            // Heal logic
+            if (card.heal) {
+                const before = src.hp;
+                src.hp = Math.min(MAX_HP, src.hp + card.heal);
+                const healed = src.hp - before;
+                setTimeout(() => floatPopup(srcPanel, `+${healed} 💖`, 'text-emerald-300'), card.dmg ? 200 : 0);
+                if (!card.dmg) {
+                    logEvent(`<strong>${who}</strong> summoned <strong>${card.name}</strong> and healed <strong>${healed}</strong> HP!`, srcKey);
+                }
+            }
+        }
+
+        function checkVictory() {
+            if (game.ai.hp <= 0) {
+                game.over = true;
+                sfx.play('win');
+                openEndModal(true);
+                return true;
+            }
+            if (game.player.hp <= 0) {
+                game.over = true;
+                sfx.play('lose');
+                openEndModal(false);
+                return true;
+            }
+            return false;
+        }
+
+        // --- 8. TURN & AI FLOW ---
+        function onCardClick(uid) {
+            if (!game.isPlayerTurn || game.busy || game.over) return;
+            const idx = game.player.hand.findIndex(c => c.uid === uid);
+            if (idx === -1) return;
+
+            const card = game.player.hand[idx];
+            if (game.player.mana < card.cost) return;
+
+            game.player.mana -= card.cost;
+            game.player.hand.splice(idx, 1);
+            game.summonsCount++;
+
+            showcaseSummon(card, true);
+            resolveCard(card, 'player', 'ai');
+            renderUI();
+
+            if (checkVictory()) return;
+
+            const hasPlayable = game.player.hand.some(c => c.cost <= game.player.mana);
+            if (!hasPlayable) {
+                game.busy = true;
+                renderUI();
+                setTimeout(() => {
+                    game.busy = false;
+                    beginAiTurn();
+                }, 950);
+            }
+        }
+
+        function beginAiTurn() {
+            if (game.over) return;
+            game.isPlayerTurn = false;
+            game.ai.mana = MAX_MANA;
+            game.ai.shield = Math.floor(game.ai.shield * 0.5);
+            refillHand(game.ai);
+
+            logEvent(`— Turn ${game.turn}: FUD Whale Empress Phase —`, 'system');
+            renderUI();
+            setTimeout(aiPlayLoop, 850);
+        }
+
+        function pickAiCard() {
+            const options = game.ai.hand.filter(c => c.cost <= game.ai.mana);
+            if (!options.length) return null;
+
+            let best = options[0];
+            let bestScore = -999;
+
+            options.forEach(c => {
+                let score = (c.dmg || 0) * 1.3 + (c.shield || 0) * 1.1 + (c.heal || 0) * 1.1;
+                if (c.dmg && (game.player.hp + game.player.shield) <= c.dmg) score += 100;
+                if (c.heal && game.ai.hp <= 18) score += 15;
+                if (c.heal && game.ai.hp >= MAX_HP - 2) score -= 25;
+                score += Math.random() * 5;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = c;
+                }
+            });
+            return best;
+        }
+
+        function aiPlayLoop() {
+            if (game.over) return;
+            const chosen = pickAiCard();
+            if (!chosen) {
+                setTimeout(beginPlayerTurn, 650);
+                return;
+            }
+
+            game.ai.mana -= chosen.cost;
+            const idx = game.ai.hand.findIndex(c => c.uid === chosen.uid);
+            if (idx !== -1) game.ai.hand.splice(idx, 1);
+
+            showcaseSummon(chosen, false);
+            resolveCard(chosen, 'ai', 'player');
+            renderUI();
+
+            if (checkVictory()) return;
+            setTimeout(aiPlayLoop, 1100);
+        }
+
+        function beginPlayerTurn() {
+            if (game.over) return;
+            game.turn++;
+            game.isPlayerTurn = true;
+            game.player.mana = MAX_MANA;
+            game.player.shield = Math.floor(game.player.shield * 0.5);
+            refillHand(game.player);
+
+            logEvent(`— Turn ${game.turn}: Diamond Hands Phase —`, 'system');
+            el.clashStage.innerHTML = `
+                <div class="text-center">
+                    <p class="font-kawaii text-sm sm:text-base text-emerald-300">⚡ SOL Gas Refilled! Summon your Waifu Squad!</p>
+                </div>
+            `;
+            renderUI();
+        }
+
+        // --- 9. RENDER UI ---
+        function renderUI() {
+            el.turnCounter.textContent = `TURN ${game.turn}`;
+            if (game.isPlayerTurn) {
+                el.turnBadge.textContent = 'YOUR TURN';
+                el.turnBadge.className = 'px-3 py-1 rounded-full text-xs font-cyber font-bold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shadow-sm';
+                el.endTurnBtn.disabled = game.busy;
+                el.endTurnBtn.classList.toggle('opacity-50', game.busy);
+            } else {
+                el.turnBadge.textContent = 'BOSS TURN...';
+                el.turnBadge.className = 'px-3 py-1 rounded-full text-xs font-cyber font-bold tracking-wider bg-pink-500/20 text-pink-300 border border-pink-400/40 shadow-sm animate-pulse';
+                el.endTurnBtn.disabled = true;
+                el.endTurnBtn.classList.add('opacity-50');
+            }
+
+            // Player stats
+            el.playerHpVal.textContent = game.player.hp;
+            el.playerHpBar.style.width = `${(game.player.hp / MAX_HP) * 100}%`;
+            el.playerShieldBadge.classList.toggle('hidden', game.player.shield <= 0);
+            el.playerShieldBadge.classList.toggle('flex', game.player.shield > 0);
+            el.playerShieldVal.textContent = game.player.shield;
+
+            el.playerManaText.textContent = `${game.player.mana}/${MAX_MANA}`;
+            el.playerManaGems.innerHTML = '';
+            for (let i = 0; i < MAX_MANA; i++) {
+                const gem = document.createElement('span');
+                gem.className = i < game.player.mana
+                    ? 'w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-purple-400 to-emerald-300 shadow-[0_0_8px_#14f195] border border-white/70'
+                    : 'w-3.5 h-3.5 rounded-full bg-slate-900 border border-purple-500/30';
+                el.playerManaGems.appendChild(gem);
+            }
+
+            // AI stats
+            el.aiHpVal.textContent = game.ai.hp;
+            el.aiHpBar.style.width = `${(game.ai.hp / MAX_HP) * 100}%`;
+            el.aiHandCount.textContent = game.ai.hand.length;
+            el.aiManaText.textContent = `${game.ai.mana}/${MAX_MANA}`;
+            el.aiShieldBadge.classList.toggle('hidden', game.ai.shield <= 0);
+            el.aiShieldBadge.classList.toggle('flex', game.ai.shield > 0);
+            el.aiShieldVal.textContent = game.ai.shield;
+
+            // Player Hand Cards
+            el.handCount.textContent = game.player.hand.length;
+            el.playerHand.innerHTML = '';
+
+            game.player.hand.forEach((card, i) => {
+                const canPlay = game.isPlayerTurn && !game.busy && game.player.mana >= card.cost;
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `waifu-card animate-deal p-2.5 flex flex-col justify-between ${card.borderClass} ${canPlay ? 'playable' : 'disabled'}`;
+                cardDiv.style.animationDelay = `${i * 55}ms`;
+
+                cardDiv.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[9px] font-cyber font-bold px-1.5 py-0.5 rounded-md border ${card.badgeBg}">
+                                ${card.badge}
+                            </span>
+                            <div class="w-6 h-6 rounded-full bg-[#0d061c] border border-emerald-400/70 flex items-center justify-center font-cyber font-black text-xs text-emerald-300 shadow">
+                                ${card.cost}
+                            </div>
+                        </div>
+                        <div class="w-full h-24 sm:h-28 rounded-xl bg-[#0b0518]/80 border border-white/10 overflow-hidden my-1">
+                            ${getWaifuArtSVG(card.id)}
+                        </div>
+                        <h3 class="font-kawaii font-bold text-xs sm:text-sm text-center text-white truncate">${card.name}</h3>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-purple-200/90 text-center leading-tight bg-slate-950/60 rounded-lg p-1.5 mt-1">
+                        ${card.desc}
+                    </p>
+                `;
+
+                if (canPlay) {
+                    cardDiv.addEventListener('click', () => onCardClick(card.uid));
+                }
+                el.playerHand.appendChild(cardDiv);
+            });
+        }
+
+        function openEndModal(won) {
+            el.modal.classList.remove('hidden');
+            el.modal.classList.add('flex');
+            el.statTurns.textContent = game.turn;
+            el.statCards.textContent = game.summonsCount;
+            el.statBurned.textContent = `${game.pbtcBurned.toLocaleString()} $PBTC`;
+
+            if (won) {
+                el.modalBadge.className = 'w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-400 via-fuchsia-500 to-purple-600 flex items-center justify-center text-4xl shadow-lg svg-bob';
+                el.modalBadge.textContent = '🚀';
+                el.modalTitle.textContent = 'PURPLE MOON VICTORY!';
+                el.modalTitle.className = 'font-cyber text-2xl sm:text-3xl font-black tracking-wider mb-1.5 text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-fuchsia-300 to-emerald-300';
+                el.modalSubtitle.textContent = 'Purple Soltoshi & your Waifu Squad burned the FUD Whale Empress!';
+            } else {
+                el.modalBadge.className = 'w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-rose-600 to-purple-950 border border-rose-400/50 flex items-center justify-center text-4xl shadow-lg svg-bob';
+                el.modalBadge.textContent = '🐋';
+                el.modalTitle.textContent = 'FUD WHALE STRIKES!';
+                el.modalTitle.className = 'font-cyber text-2xl sm:text-3xl font-black tracking-wider mb-1.5 text-rose-400';
+                el.modalSubtitle.textContent = 'Never sell! Shuffle your $PBTC Waifu Squad and HODL strong!';
+            }
+        }
+
+        // --- 10. AMBIENT FLOATING $PBTC COINS & SAKURA SPARKLES ---
+        function initAmbientParticles() {
+            const canvas = document.getElementById('ambient-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const particles = [];
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            for (let i = 0; i < 26; i++) {
+                particles.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 4 + Math.random() * 7,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: -0.25 - Math.random() * 0.55,
+                    isCoin: i % 4 === 0,
+                    alpha: 0.15 + Math.random() * 0.35,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, w, h);
+                particles.forEach(p => {
+                    p.x += p.vx + Math.sin(p.phase) * 0.25;
+                    p.y += p.vy;
+                    p.phase += 0.02;
+
+                    if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+                    if (p.x < -20) p.x = w + 20;
+                    if (p.x > w + 20) p.x = -20;
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    if (p.isCoin) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r + 3, 0, Math.PI * 2);
+                        ctx.fillStyle = '#9333ea';
+                        ctx.fill();
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.font = 'bold 9px Orbitron, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('₿', p.x, p.y + 0.5);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r * 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = p.phase % 2 > 1 ? '#f472b6' : '#c084fc';
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+                requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        // --- 11. BOOT & EVENT WIRING ---
+        function startNewDuel() {
+            game = {
+                turn: 1,
+                isPlayerTurn: true,
+                busy: false,
+                over: false,
+                summonsCount: 0,
+                pbtcBurned: 0,
+                player: { hp: MAX_HP, shield: 0, mana: MAX_MANA, hand: [] },
+                ai: { hp: MAX_HP, shield: 0, mana: MAX_MANA, hand: [] }
+            };
+            refillHand(game.player);
+            refillHand(game.ai);
+
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+            el.battleLog.innerHTML = '';
+            el.clashStage.innerHTML = `
+                <div class="text-center px-4">
+                    <p class="font-kawaii text-sm sm:text-base text-purple-200/85">
+                        ✨ Tap a <span class="text-amber-300 font-bold">$PBTC Waifu Card</span> below to summon her into battle! ✨
+                    </p>
+                    <p class="text-[11px] text-purple-400/75 mt-1">Deflationary Burn • Diamond Hands Shield • Solana Speed</p>
+                </div>
+            `;
+
+            logEvent('💜 <strong>$PBTC Purple Soltoshi Arena</strong> initialized on Solana!', 'system');
+            logEvent('Summon your anime waifu squad to defeat the FUD Whale Empress.', 'neutral');
+            renderUI();
+        }
+
+        el.endTurnBtn.addEventListener('click', () => {
+            if (!game.isPlayerTurn || game.busy || game.over) return;
+            logEvent('You ended your turn.', 'neutral');
+            beginAiTurn();
+        });
+
+        el.resetBtn.addEventListener('click', startNewDuel);
+        el.playAgainBtn.addEventListener('click', startNewDuel);
+
+        el.soundBtn.addEventListener('click', () => {
+            sfx.enabled = !sfx.enabled;
+            el.soundIcon.textContent = sfx.enabled ? '🔊' : '🔇';
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initAmbientParticles();
+            startNewDuel();
+        });
+    </script>
+</body>
+</html>
